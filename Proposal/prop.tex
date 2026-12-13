@@ -44,21 +44,21 @@ an early warning signal\cite{alarconMetabolicEarlyWarning2025,lesterEmergenceDev
 Single-cell RNA-sequencing as described in \citeauthor{lueckenCurrentBestPractices2019} is a technique used to produce raw RNA sequence reads which can be used to produce gene expression matrices, where rows represent genes and each column represents a single cell, with a matrix cell representing how active that particular gene is. Analogously, scATAC-seq analyse open chromatin (which allow for gene expression) to produce peak count matrices where rows represent peaks and columns represent individual cells, with the individual matrix cells representing the number of sequence reads. Advanced, high-throughput technologies for studying gene expression, such as single-cell RNA sequencing(scRNA-seq) and single-nucleus RNA sequencing (snRNA-seq), allow gene expression to be measured at the level of individual cells or nuclei, enabling the heterogeneity of cell populations to be explored. Studies have utilised snRNA-seq data in clustering distinct MS sub-groups\parencite{macnairSingleNucleiRNAseq2022} providing a basis for use in future individualised treatment.
 
 Given that the complexity of biological networks in higher organisms primarily arises from dynamic gene interactions as opposed to the size of the genome (C-value paradox), analysing gene dynamics
-offers a more informative framework for understanding biological systems. Transcription is regulated by transcription factors (TFs) and their co-factors, proteins which bind to DNA binding sets, affecting DNA accessibility, limiting the transcription rate, thereby affecting gene expression levels of target genes to determine cell differentiation and function, and to respond to environmental stimuli.  Gene regulatory networks (GRNs) capture the causal relationships between TFs (their encoding genes) and target genes, microRNAs and other regulatory molecules, represented as directed graphs involving TFs, target genes and regulatory relationships in its simplest form\parencite{badia-i-mompelGeneRegulatoryNetwork2023}. GRN inference from biological data has been accomplished using bulk omics data at its lowest resolution, and higher resolution single-cell multi-omic data which was shown to improve accuracy\cite{liuMultiGNNGraphNeural2025,yuanInferringGeneRegulatory2025}. There are several frameworks for inferring GRNS from snRNA-seq data including the SCENIC and SCENIC+ frameworks\parencite{aibarSCENICSinglecellRegulatory2017}, which will be used as a baseline for the multi-layer co-expression network for this project. 
+offers a more informative framework for understanding biological systems. Transcription is regulated by transcription factors (TFs) and their co-factors, proteins which bind to DNA binding sets, affecting DNA accessibility, limiting the transcription rate, thereby affecting gene expression levels of target genes to determine cell differentiation and function, and to respond to environmental stimuli.  Gene regulatory networks (GRNs) capture the causal relationships between TFs (their encoding genes) and target genes, microRNAs and other regulatory molecules, represented as directed graphs involving TFs, target genes and regulatory relationships in its simplest form\parencite{badia-i-mompelGeneRegulatoryNetwork2023}. GRN inference from biological data has been accomplished using bulk omics data at its lowest resolution, and higher resolution single-cell multi-omic data which was shown to improve accuracy\cite{liuMultiGNNGraphNeural2025,yuanInferringGeneRegulatory2025}. There are several frameworks for inferring GRNS from snRNA-seq data including the SCENIC and SCENIC+ frameworks\parencite{aibarSCENICSinglecellRegulatory2017}, which will be used as a baseline for the multi-layer GRN for this project. 
 
 
 Graph neural networks (GNNs) have commonly been used for tasks like graph classification, node classification and link prediction\parencite{sewellGNNsNetworkClassification2025}. Given a graph $G(V,E)$ as input in the form of a node feature matrix $(H : \mathbb{R}^{N \times F})$, GNNs produce new node embeddings that capture the node features, and
 the learnt embeddings can be used for graph classification. Graph Attention Networks (GATs) introduce a masked attention mechanism which works by constraining the nodes taken into account in computing the updated features for a node to its neighbourhood\parencite{velickovicGraphAttentionNetworks2017} -- previous works have
-successfully applied these networks to disease prediction\parencite{ravindraDiseaseStatePrediction2020}. To reflect the cell-type specific gene regulatory relationships,a multi-layer graph, known as a multiplex graphs will be used, requiring the use of a multiplex GAT (mGAT).Deep learning models are capable of modelling complex non-linear biological relationships which are commonly found in complex diseases \parencite{avasthiHarnessingGenotypephenotypeNonlinearity2023}, a limitation in statistical approaches like WGCNA which capture linear co-expression associations.
+successfully applied these networks to disease prediction\parencite{ravindraDiseaseStatePrediction2020}. To reflect the cell-type specific gene regulatory relationships,a multi-layer graph, known as a multiplex graphs will be used, requiring the use of a multiplex GAT (mGAT). Deep learning models are capable of modelling complex non-linear biological relationships which are commonly found in complex diseases \parencite{avasthiHarnessingGenotypephenotypeNonlinearity2023}, a limitation in statistical approaches like WGCNA which capture linear co-expression associations. GRANet\parencite{zhouGRANetGraphResidual2025} is a GAT built for GRN inference via link prediction. 
 
-In this project, snRNA-seq data from diagnosed MS patients and healthy control will be transformed into inferred multi-layer GRNs with the implementation of the GRANET architecture\parencite{zhouGRANetGraphResidual2025}, a GAT for GRN inference using link prediction and the comparative industry-standard SCENIC framework. These graphs will be used as input to an mGAT whose initial downstream task will be binary MS classification. The
-contributions of the project are:
+
+This project will compare the performance of the SCENIC pipeline and an implementation of the GRANet architecture on the task of GRN inference from snRNA-seq data, with each model outputting cell-type specific GRNs. The output will be used to construct multiplex GRNs. These graphs will be used to train the mGAT, MLP and GAT architectures to examine their performance on binary classification. The models will be incorporated into a (command line interface) CLI tool which will run inference locally. The contributions of the project are:
 \begin{itemize}
-    \item The leveraging of the SCENIC framework and GRANET architecture to construct  multiplex GRNs using snRNA-seq data. 
-    \item  The design of an mGAT architecture that uses the GRNs as input for downstream binary classification.
-    \item The performance comparison of the proposed mGAT architecture against the baseline GAT model.
+    \item The leveraging of the SCENIC framework and GRANet architecture to construct  multiplex GRNs using snRNA-seq data. 
+    \item The design of an mGAT architecture that uses the GRNs as input for downstream binary classification.
+    \item The performance comparison of the proposed mGAT architecture against baseline GAT and MLP models.
+    \item The development of a CLI tool that runs inference using the end-to-end pipeline on snRNA-seq data inputs.
 \end{itemize}
-
 
 \section{Substance and Structure}
 \subsection{Datasets}
@@ -72,7 +72,7 @@ The choice of a graph architecture reflecting the heterogeneity of cells in samp
 will be tested by the inclusion of a traditional GAT. 
 
 The PyTorch library will be used to construct the GAT, mGAT and MLP models. The sci-kit library will be used to split the processed
-dataset into training, validation and testing datasets.
+dataset into training, validation and testing datasets. The Rich and Click Python libraries will be used to write the CLI tool. 
 
 \section{Models}
 The GAT architecture must be adapted to handle multiplex graphs: the exact network architecture (topology, hyperparameters and layers) is to be designed, it will modify previous implementations
@@ -91,10 +91,13 @@ The project will be considered a success if the following criteria are met:
     \item MLP, mGAT and GAT models are designed and implemented for graph classification.
     \item Real-world transcriptomic data is used to train the model.
     \item The evaluation framework is carried out on the models to assess their performance.
+    \item The mGAT model can be loaded and run with a set of command line instructions 
 \end{itemize}
 The evaluation framework for the GRN inference component will use the AUROC and AUPRC metrics on the seven standard test datasets outlined in the BEELINE benchmark framework \parencite{pratapaBenchmarkingAlgorithmsGene2020} which include cell-type specific networks, and functional networks built using STRING, comparing the performance of SCENIC and the GRANet implementation to the results reported in\cite{zhouGRANetGraphResidual2025} and \parencite{pratapaBenchmarkingAlgorithmsGene2020}.
 
 The evaluation framework for the classification component will use a confusion matrix, allowing for 4 classification metrics to be calculated: accuracy, precision, recall and a recall-oriented F-score given that missing a diagnosis of MS may delay medical intervention.
+
+The CLI tool will be tested with unit and integration tests written with the pytest library as well as the official CLI test-runners from the Click library. The tests will check the exit codes, output streams, failure paths and side effects of user input.  
 
 \section{Extensions and Further Work}
 If the success criteria are met, I will attempt to implement the following extensions:
@@ -132,14 +135,14 @@ Implement the mGAT, GAT and MLP models, using the training dataset.
 \textbf{Winter Break} \\ 
 \begin{itemize}
     \item \textbf{8/12/26--21/12/26} \\
-Hyperparameter optimisation and evaluation of model on test dataset.
+Hyperparameter optimisation and evaluation of model on test dataset. Develop the CLI tool and write the necessary tests.
 
 \textbf{Milestone}: Production of written overview of the evaluation results as outlined in \enquote{Success
 Criterion and Evaluation}
-    \item \textbf{22/12/27--4/1/27} \\
-    Prepare the progress report and ensure the core success criteria have been met. 
+    \item \textbf{22/12/27--4/1/27} \\ 
+    Finish modifications of CLI tool and ensure it passes the written tests. Prepare the progress report and ensure the core success criteria have been met. 
     
-    \textbf{Milestone}: Progress report is written, prepare for the presentation.
+    \textbf{Milestone}: Progress report is written, prepare for the presentation. CLI tool passes all test cases.
     \item \textbf{5/1/27--18/1/27} \\
     Do the additional research for extensions [1-3]
     
